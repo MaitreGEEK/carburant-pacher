@@ -1,5 +1,5 @@
 # Carburant PaCher
-Application pour trouver l'endroit ayant le carburant le moins cher autour de soit
+Application pour trouver l'endroit ayant le carburant le moins cher autour de soi
 
 - Télécharger l'app mobile : https://github.com/MaitreGEEK/carburant-pacher/releases/latest
 - Utiliser sur navigateur : https://carburant-pacher.maitregeek.eu
