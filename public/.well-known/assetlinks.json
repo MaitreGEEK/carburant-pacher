@@ -1,0 +1,10 @@
+[
+	{
+		"relation": ["delegate_permission/common.handle_all_urls"],
+		"target": {
+			"namespace": "android_app",
+			"package_name": "eu.maitregeek.carburantpacher",
+			"sha256_cert_fingerprints": ["A6:11:2D:97:3F:6D:FA:E6:93:40:4A:EC:95:04:87:26:89:BC:A4:66:71:98:DC:43:94:51:02:D0:0C:0F:44:E7"]
+		}
+	}
+]

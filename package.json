@@ -1,0 +1,27 @@
+{
+	"name": "carburant-pacher",
+	"version": "0.1.22",
+	"author": {
+		"name": "MaitreGEEK",
+		"email": "contact@maitregeek.eu"
+	},
+	"scripts": {
+		"build": "bun run ./scripts/build.js",
+		"start": "bun run build && bun server.js",
+		"dev": "bun run build && bun --hot server.js",
+		"sync:version": "bun run ./scripts/sync-version.js",
+		"cap:sync": "cap sync",
+		"cap:android": "cap open android",
+		"cap:ios": "cap open ios"
+	},
+	"dependencies": {
+		"@capacitor/core": "^6.2.1",
+		"@capacitor/android": "^6.2.1",
+		"@capacitor/ios": "^6.2.1"
+	},
+	"private": false,
+	"devDependencies": {
+		"@types/bun": "latest",
+		"@capacitor/cli": "^6.2.1"
+	}
+}

@@ -1,0 +1,16 @@
+{
+	"appId": "eu.maitregeek.carburantpacher",
+	"appName": "Carburant PaCher",
+	"webDir": "public",
+	"server": {
+		"androidScheme": "https"
+	},
+	"android": {
+		"allowMixedContent": false
+	},
+	"plugins": {
+		"Geolocation": {
+			"requestPermissions": true
+		}
+	}
+}

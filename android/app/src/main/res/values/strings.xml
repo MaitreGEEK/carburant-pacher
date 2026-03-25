@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Carburant PaCher</string>
+    <string name="title_activity_main">Carburant PaCher</string>
+    <string name="package_name">eu.maitregeek.carburantpacher</string>
+    <string name="custom_url_scheme">eu.maitregeek.carburantpacher</string>
+</resources>

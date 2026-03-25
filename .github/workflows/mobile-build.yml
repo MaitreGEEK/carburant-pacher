@@ -1,0 +1,161 @@
+name: Build Mobile Apps
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  # ── Android APK ─────────────────────────────────
+  android:
+    runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install deps
+        run: bun install
+
+      - name: Bundle web assets
+        run: bun run build
+
+      - name: Capacitor sync Android
+        run: |
+          bunx cap add android || true
+          bunx cap sync android
+
+      - name: Make gradlew executable
+        working-directory: android
+        run: chmod +x gradlew
+
+      - name: Sync version
+        run: bun run sync:version
+
+      - name: Decode keystore
+        run: |
+          mkdir -p android/app
+          echo "$ANDROID_KEYSTORE_BASE64" | openssl base64 -d -A > android/app/release.keystore
+          chmod 644 android/app/release.keystore
+          file android/app/release.keystore
+
+      - name: Build APK (release)
+        working-directory: android
+        run: |
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/android/app/release.keystore \
+            -Pandroid.injected.signing.store.password=$ANDROID_KEYSTORE_PASSWORD \
+            -Pandroid.injected.signing.key.alias=carburant-key \
+            -Pandroid.injected.signing.store.type=PKCS12 \
+            -Pandroid.injected.signing.key.password=$ANDROID_KEY_PASSWORD
+
+
+      - name: Rename APK
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p dist
+          mv android/app/build/outputs/apk/release/app-release.apk dist/carburant-pacher.v$VERSION.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: carburant-pacher.apk
+          path: dist/*.apk
+
+  # ── iOS xcarchive (non signé) ────────────────────
+  ios:
+    runs-on: macos-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install deps
+        run: bun install
+
+      - name: Bundle web assets
+        run: bun run build
+
+      - name: Capacitor sync iOS
+        run: |
+          bunx cap add ios || true
+          bunx cap sync ios
+
+      - name: Build xcarchive (unsigned)
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -archivePath ios/App/App.xcarchive \
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Zip xcarchive
+        run: |
+          cd ios/App
+          zip -r ../../carburant-pacher.xcarchive.zip App.xcarchive
+
+      - name: Upload xcarchive artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: carburant-pacher.xcarchive
+          path: carburant-pacher.xcarchive.zip
+
+  # ── GitHub Release ───────────────────────────────
+  release:
+    needs: [android, ios]
+    runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    permissions:
+      contents: write
+    steps:
+      - name: Download APK
+        uses: actions/download-artifact@v4
+        with:
+          name: carburant-pacher.apk
+          path: dist/
+
+      - name: Download xcarchive
+        uses: actions/download-artifact@v4
+        with:
+          name: carburant-pacher.xcarchive
+          path: dist/
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Carburant PaCher ${{ github.ref_name }}"
+          body: |
+            ## Carburant PaCher ${{ github.ref_name }}
+
+            **Android** : téléchargez le `.apk` et installez-le manuellement (activez "sources inconnues").
+            **iOS** : `.xcarchive.zip` non signé - ouvrez-le dans Xcode Organizer sur un Mac avec ton compte Apple Developer pour signer et exporter l'IPA
+          files: dist/**
+          draft: false
+          prerelease: false
