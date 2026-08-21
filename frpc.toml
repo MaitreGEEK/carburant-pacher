@@ -1,0 +1,19 @@
+# frpc.toml 
+serverAddr = "{{ .Envs.FRP_SERVER_ADDR }}"
+serverPort = {{ .Envs.FRP_SERVER_PORT }}
+
+auth.method = "token"
+auth.token = "{{ .Envs.FRP_TOKEN }}"
+
+log.to = "/var/log/frp/frpc.log"
+log.level = "info"
+log.maxDays = 7
+
+[[proxies]]
+name = "carburant-pacher"
+type = "http"
+localIP = "carburant-pacher"
+localPort = {{ .Envs.PORT }}
+customDomains = ["carburant-pacher.maitregeek.eu"]
+transport.useEncryption = true
+transport.useCompression = true
