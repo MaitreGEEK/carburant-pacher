@@ -1,0 +1,25 @@
+services:
+  carburant-pacher:
+    build: .
+    container_name: carburant-pacher-web
+    env_file:
+      - .env
+    restart: unless-stopped
+    networks:
+      - default
+
+  frpc:
+    image: snowdreamtech/frpc:latest
+    container_name: carburant-pacher-frpc
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      - carburant-pacher
+    volumes:
+      - ./frpc.toml:/etc/frp/frpc.toml
+    networks:
+      - default
+
+networks:
+  default:
