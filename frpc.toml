@@ -9,6 +9,8 @@ log.to = "/var/log/frp/frpc.log"
 log.level = "info"
 log.maxDays = 7
 
+loginFailExit = false
+
 [[proxies]]
 name = "carburant-pacher"
 type = "http"
